@@ -1,0 +1,4 @@
+# Site images in public/images (fixed names). Cache for a day.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=86400"
+</IfModule>

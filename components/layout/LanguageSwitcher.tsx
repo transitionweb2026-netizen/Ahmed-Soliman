@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { LOCALE_COOKIE, otherLocale, type Locale } from "@/lib/i18n";
+import { LOCALE_COOKIE, otherLocale, sitePath, type Locale } from "@/lib/i18n";
 import { Icon } from "@/components/ui/Icon";
 
 type LanguageSwitcherProps = {
@@ -18,7 +18,7 @@ type LanguageSwitcherProps = {
 export function LanguageSwitcher({ locale, label, ariaLabel, className, onSwitch }: LanguageSwitcherProps) {
   const pathname = usePathname();
   const target = otherLocale(locale);
-  const href = pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${target}`) || `/${target}`;
+  const href = sitePath(pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${target}`) || `/${target}`);
 
   return (
     <Link

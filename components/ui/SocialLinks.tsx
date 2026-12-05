@@ -24,11 +24,7 @@ export function SocialLinks({ socials, className = "gap-2.5", itemClassName = "h
             target="_blank"
             rel="noopener noreferrer"
             aria-label={social.label}
-            className={cn(
-              "glass-chip rounded-full text-mist/85 transition-all duration-500 ease-(--ease-lux)",
-              "hover:-translate-y-0.5 hover:text-white hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.4),inset_0_0_0_1px_rgb(72_164_164/0.8),0_12px_26px_-8px_rgb(72_164_164/0.8)]",
-              itemClassName,
-            )}
+            className={cn("glass-chip social-link", itemClassName)}
           >
             <CmsIcon icon={social.icon} url={social.iconUrl} size={size} />
           </a>

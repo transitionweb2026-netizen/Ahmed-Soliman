@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { getDictionary } from "@/lib/dictionary";
 import { dirOf, isLocale, locales, resolveHref, tr } from "@/lib/i18n";
 import { getSection, getSiteData } from "@/lib/cms/data";
@@ -13,21 +12,8 @@ import { Interactions } from "@/components/motion/Interactions";
 import { JsonLd } from "@/components/seo/JsonLd";
 import "../globals.css";
 
-// Arabic uses Thmanyah Sans (self-hosted in public/fonts, @font-face in
-// globals.css). The English faces below are fetched only by English pages.
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-  preload: false,
-});
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
-  preload: false,
-});
+// All fonts are self-hosted in public/fonts (@font-face rules in globals.css):
+// Thmanyah Sans for Arabic; Manrope and Cormorant Garamond, fetched only by English pages.
 
 // Note: no `dynamicParams = false` here — with it, pages revalidated after a CMS
 // save would 404 instead of re-rendering. Unknown locales still 404 via isLocale().
@@ -55,7 +41,15 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     authors: [{ name }],
     category: "health",
     formatDetection: { telephone: false },
-    icons: { icon: site.settings.favicon || "/icon.svg" },
+    // The site icon (public/): favicon.ico for browsers and Google Search, a 192 px PNG and the
+    // Apple touch icon. A favicon chosen in the CMS still takes the place of the browser icons.
+    icons: {
+      icon: site.settings.favicon || [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      ],
+      apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+    },
   };
 }
 
@@ -79,7 +73,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       dir={dirOf(locale)}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${manrope.variable} ${cormorant.variable}`}
     >
       <head>
         {/* Arabic pages: fetch the two weights seen first (body text and the hero name) right away,

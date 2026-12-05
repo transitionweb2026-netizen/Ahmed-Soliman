@@ -84,7 +84,6 @@ export function CTA({ locale, content, doctorName, whatsappHref }: CTAProps) {
           <Portrait name={doctorName} role={role} image={content.image?.url} />
 
           <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-start">
-            {role && <span className="eyebrow">{role}</span>}
             <h2 id="cta-title" className="text-gradient text-3xl leading-tight sm:text-4xl lg:text-5xl">
               {tr(content.title, locale)}
             </h2>

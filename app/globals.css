@@ -20,6 +20,49 @@
 @font-face { font-family: "Manrope Numbers"; src: url("/fonts/digits/manrope-numbers.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0020, U+0025, U+002B-003A, U+00A0, U+2013-2014; }
 @font-face { font-family: "Cormorant Numbers"; src: url("/fonts/digits/cormorant-numbers.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0020, U+0025, U+002B-003A, U+00A0, U+2013-2014; }
 
+/*
+ * Manrope and Cormorant Garamond — the English typefaces, self-hosted
+ * (public/fonts/manrope, public/fonts/cormorant-garamond; SIL Open Font
+ * License 1.1, see OFL.txt there). These are the same files and rules that
+ * next/font/google generated before: one file per character set (browsers
+ * fetch only the sets a page uses), the same weights, and the same
+ * size-adjusted fallbacks so text doesn't jump while the fonts load.
+ */
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope/manrope-cyrillic-ext.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope/manrope-cyrillic.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope/manrope-greek.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3FF; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope/manrope-vietnamese.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope/manrope-latin-ext.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope/manrope-latin.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-vietnamese.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic-ext.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-vietnamese.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin-ext.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic-ext.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-vietnamese.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin-ext.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic-ext.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-cyrillic.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-vietnamese.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin-ext.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-garamond/cormorant-garamond-latin.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope Fallback"; src: local("Arial"); ascent-override: 103.31%; descent-override: 29.07%; line-gap-override: 0.0%; size-adjust: 103.19%; }
+@font-face { font-family: "Cormorant Garamond Fallback"; src: local("Times New Roman"); ascent-override: 95.27%; descent-override: 29.59%; line-gap-override: 0.0%; size-adjust: 96.98%; }
+
+/* The font stacks the pages use (html[lang="en"] below, and the language switcher). */
+:root {
+  --font-manrope: "Manrope", "Manrope Fallback";
+  --font-cormorant: "Cormorant Garamond", "Cormorant Garamond Fallback";
+}
+
 /* ───────────────────────────── Design tokens ───────────────────────────── */
 
 @theme {
@@ -121,6 +164,11 @@ html[lang="en"] {
   html[lang="ar"] body { line-height: 1.85; }
 
   p { text-wrap: pretty; }
+
+  /* <Icon> (components/ui/Icon.tsx): stroke icons and filled brand marks. */
+  :is(.icon, .icon-mark) { stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .icon { fill: none; stroke: currentColor; }
+  .icon-mark { fill: currentColor; stroke: none; }
 
   ::selection { background: rgb(var(--brand-rgb) / 0.4); color: white; }
 
@@ -270,31 +318,6 @@ html[lang="en"] {
       inset 0 1px 0 rgb(255 255 255 / 0.3),
       inset 0 0 0 1px rgb(var(--brand-rgb) / 0.35),
       0 10px 24px -10px rgb(var(--brand-rgb) / 0.6);
-  }
-
-  /* Pill label above section titles. */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.45rem 1rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-brand-pale);
-    background: linear-gradient(90deg, rgb(var(--brand-rgb) / 0.18), rgb(var(--brand-rgb) / 0.04));
-    box-shadow: inset 0 0 0 1px rgb(var(--brand-rgb) / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.12);
-  }
-  html[lang="ar"] .eyebrow { letter-spacing: 0; font-size: 0.85rem; }
-  .eyebrow::before {
-    content: "";
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 999px;
-    background: var(--color-brand-light);
-    box-shadow: 0 0 0 3px rgb(var(--brand-rgb) / 0.25), 0 0 12px var(--color-brand);
   }
 
   /* ─────────── Buttons ─────────── */
@@ -590,7 +613,6 @@ html[lang="en"] {
  */
 
 html[lang="ar"] .font-display { font-weight: 700; }
-html[lang="ar"] .eyebrow { font-weight: 500; }
 html[lang="ar"] .btn { font-weight: 700; }
 html[lang="ar"] .hero-name { font-weight: 900; line-height: 1.2; }
 html[lang="ar"] .hero-lead { font-weight: 300; line-height: 1.55; }
@@ -608,3 +630,49 @@ html[lang] .stat-number { font-weight: 700; }
 /* Number-only elements on Arabic pages take the English separators too. */
 html[lang="ar"] :is(.stat-number, .num-display) { font-family: "Cormorant Numbers", "Thmanyah Sans", serif; }
 html[lang="ar"] .num-sans { font-family: "Manrope Numbers", "Thmanyah Sans", sans-serif; }
+
+/* ───────────────────────────── Shared class lists ─────────────────────────────
+ * Long utility lists that repeat on every card, step and link, named once.
+ * Each page carries its markup twice (HTML + React payload), and the home page
+ * must stay well under the 300 KB WhatsApp reads for link previews. These are
+ * the same utilities as before (via @apply), in the utilities layer, so they
+ * still win over the glass components exactly as the inline classes did.
+ * Classes other CSS targets (glass*, font-display, group) stay in the markup.
+ */
+@layer utilities {
+  /* FramedCard / DetailCard */
+  .card-zoom { @apply object-cover transition-transform duration-[1.4s] ease-(--ease-lux) group-hover:scale-[1.07]; }
+  .card-shade { @apply absolute inset-0 bg-linear-to-t from-ink-900 via-ink-900/10 to-transparent; }
+  .card-num { @apply absolute start-3 top-3 rounded-full px-3 py-1 text-sm tabular-nums text-brand-pale; }
+  .card-body { @apply relative flex flex-1 flex-col gap-3 p-6 pt-8; }
+  .card-chip { @apply absolute -top-6 end-5 h-12 w-12 rounded-2xl transition-transform duration-700 ease-(--ease-lux) group-hover:-translate-y-1 group-hover:rotate-6; }
+  .card-line { @apply absolute inset-x-6 bottom-0 h-px scale-x-0 bg-linear-to-r from-transparent via-brand-light to-transparent transition-transform duration-700 ease-(--ease-lux) group-hover:scale-x-100; }
+  .card-glow { @apply absolute -end-8 -top-8 -z-10 h-24 w-24 rounded-full bg-brand/20 blur-2xl; }
+  .copy-sm { @apply text-sm leading-relaxed text-mist/65; }
+
+  /* PatientJourney */
+  .journey-step { @apply relative grid grid-cols-[4.5rem_1fr] items-start gap-5 lg:flex lg:flex-col lg:items-center lg:gap-6 lg:text-center; }
+  .journey-point { @apply relative grid h-[4.5rem] w-[4.5rem] place-items-center; }
+  .journey-glow { @apply absolute inset-0 rounded-full bg-brand/30 opacity-0 blur-xl transition-opacity duration-700 group-hover:opacity-100; }
+  .journey-disc { @apply relative grid h-full w-full place-items-center rounded-full text-brand-light transition-transform duration-700 ease-(--ease-lux) group-hover:scale-110; }
+  .journey-num { @apply absolute -end-1 -top-1 grid h-7 min-w-7 place-items-center rounded-full bg-linear-to-br from-brand to-brand-deep px-1 text-[0.7rem] font-bold text-white shadow-[0_0_0_3px_#041414,0_4px_12px_rgb(72_164_164/0.6)]; }
+  .journey-label { @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand rtl:tracking-normal; }
+
+  /* WhyDoctor accent line */
+  .why-bar { @apply absolute inset-y-4 start-0 w-[3px] rounded-full bg-linear-to-b from-brand-light via-brand to-brand-deep opacity-60 transition-opacity group-hover:opacity-100; }
+
+  /* SocialLinks */
+  .social-link { @apply rounded-full text-mist/85 transition-all duration-500 ease-(--ease-lux) hover:-translate-y-0.5 hover:text-white hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.4),inset_0_0_0_1px_rgb(72_164_164/0.8),0_12px_26px_-8px_rgb(72_164_164/0.8)]; }
+
+  /* PlayButton */
+  .play-ring { @apply absolute rounded-full bg-brand/40 motion-safe:animate-[pulse-ring_2.4s_ease-out_infinite]; }
+  .play-ring-late { @apply absolute rounded-full bg-brand/30 motion-safe:animate-[pulse-ring_2.4s_ease-out_1.2s_infinite]; }
+  .play-disc { @apply relative grid place-items-center rounded-full text-white transition-transform duration-700 ease-(--ease-lux) group-hover:scale-110 bg-[linear-gradient(180deg,rgb(255_255_255/0.35),rgb(255_255_255/0.05)_55%),linear-gradient(135deg,#5cb9b8,#48A4A4_50%,#104848)] shadow-[inset_0_1px_0_rgb(255_255_255/0.6),inset_0_0_0_1px_rgb(255_255_255/0.2),0_20px_40px_-10px_rgb(72_164_164/0.8)] backdrop-blur-md; }
+
+  /* Footer links */
+  .footer-link { @apply inline-flex items-center gap-2 text-mist/65 transition-colors hover:text-white; }
+  .footer-dash { @apply h-px w-3 bg-brand/60 transition-all duration-500 group-hover:w-5 group-hover:bg-brand-light; }
+
+  /* TreatmentCard sessions chip */
+  .session-chip { @apply inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1.5 text-xs text-brand-pale shadow-[inset_0_0_0_1px_rgb(72_164_164/0.3)]; }
+}

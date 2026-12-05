@@ -19,7 +19,7 @@ type HeroProps = {
   phone: { display: string; href: string };
   /** "full" = full-screen (Home, About); "page" = shorter, for inner pages. */
   size?: "full" | "page";
-  /** Inner pages show a breadcrumb above the eyebrow. */
+  /** Inner pages show a breadcrumb above the title line. */
   breadcrumb?: { label: string; homeLabel: string; current: string };
 };
 
@@ -109,9 +109,10 @@ export function Hero({ locale, labels, content, socials, phone, size = "full", b
             </nav>
           )}
 
-          <span className="eyebrow rise" style={delay(100)}>
+          {/* Plain text line (the doctor's title on Home), no pill. */}
+          <p className="rise text-sm font-medium text-brand-light sm:text-base" style={delay(100)}>
             {tr(content.eyebrow, locale)}
-          </span>
+          </p>
 
           <h1 id="hero-title" className="flex flex-col gap-4">
             <span style={delay(220)} className="rise hero-name text-gradient text-[2.25rem] leading-[1.05] sm:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.5rem]">

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
@@ -15,24 +16,8 @@ export function Logo({ href, name, tagline, compact = false, className, onClick 
   return (
     <Link href={href} onClick={onClick} className={cn("group flex items-center gap-3 rounded-full", className)}>
       <span className="glass-chip relative h-11 w-11 shrink-0 rounded-full transition-transform duration-700 ease-(--ease-lux) group-hover:rotate-[8deg]">
-        <svg viewBox="0 0 40 40" className="h-7 w-7" aria-hidden="true">
-          <defs>
-            <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="1" stopColor="#8fd3d1" />
-            </linearGradient>
-          </defs>
-          {/* Stylised "A" + "S" sharing one stroke — a medical cross hides in the counter. */}
-          <path
-            d="M8 31 17.5 9h2L29 31M12.2 23h13.6"
-            fill="none"
-            stroke="url(#logo-g)"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M18.5 15.5v5M16 18h5" stroke="#48A4A4" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+        {/* The "AS" mark (public/images/logo-mark.webp, 128 × 82); decorative, the name follows. Same file in the header and footer, so loaded once. */}
+        <Image src="/images/logo-mark.webp" alt="" width={128} height={82} loading="eager" className="h-auto w-8" />
       </span>
       {!compact && (
         <span className="flex flex-col leading-tight">

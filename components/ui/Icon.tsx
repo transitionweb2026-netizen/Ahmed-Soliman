@@ -148,21 +148,23 @@ export function isIconName(value: unknown): value is IconName {
 
 type IconProps = SVGProps<SVGSVGElement> & { name: IconName; size?: number };
 
+/**
+ * Fill and stroke come from the `icon` / `icon-mark` classes (app/globals.css
+ * and app/admin/admin.css), not from attributes on every <svg>: each page
+ * carries its markup twice (HTML + React payload), and the home page must stay
+ * well under the 300 KB WhatsApp reads for link previews. A utility class such
+ * as `fill-current` still overrides them.
+ */
 export function Icon({ name, size = 20, className, ...rest }: IconProps) {
   const isFilled = name in filled;
+  const base = isFilled ? "icon-mark" : "icon";
   return (
     <svg
       viewBox="0 0 24 24"
       width={size}
       height={size}
       aria-hidden="true"
-      focusable="false"
-      className={className}
-      fill={isFilled ? "currentColor" : "none"}
-      stroke={isFilled ? "none" : "currentColor"}
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      className={className ? `${base} ${className}` : base}
       {...rest}
     >
       {isFilled ? filled[name as keyof typeof filled] : stroke[name as keyof typeof stroke]}

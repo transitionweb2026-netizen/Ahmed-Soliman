@@ -19,8 +19,7 @@ import { SocialLinks } from "@/components/ui/SocialLinks";
 export async function generateMetadata({ params }: PageProps<"/[locale]/contact">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const hero = await getHero("contact");
-  return pageMetadata(locale, "contact", hero.image);
+  return pageMetadata(locale, "contact");
 }
 
 export default async function ContactPage({ params }: PageProps<"/[locale]/contact">) {

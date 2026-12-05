@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Dictionary } from "@/lib/dictionary";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localePath, withoutTrailingSlash, type Locale } from "@/lib/i18n";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Icon } from "@/components/ui/Icon";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -36,10 +36,12 @@ export function Navbar({ locale, labels, links: items, book, name, tagline, phon
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const home = localePath(locale);
+  // Compared without a trailing slash: the static export's URLs end with "/".
+  const current = withoutTrailingSlash(pathname);
+  const home = withoutTrailingSlash(localePath(locale));
   const links = items.map((item) => ({
     ...item,
-    active: item.href === home ? pathname === home : pathname.startsWith(item.href.split("#")[0]),
+    active: withoutTrailingSlash(item.href) === home ? current === home : current.startsWith(withoutTrailingSlash(item.href.split("#")[0])),
   }));
 
   return (

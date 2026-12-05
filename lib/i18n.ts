@@ -26,7 +26,30 @@ export function tr<T>(value: Localized<T>, locale: Locale): T {
 
 /** Build an internal link, e.g. localePath("ar", "/services#treatments"). */
 export function localePath(locale: Locale, path = ""): string {
-  return `/${locale}${path}`;
+  return sitePath(`/${locale}${path}`);
+}
+
+/**
+ * The static export (Hostinger) stores each page as a folder
+ * (/ar/about/index.html), so its page URLs end with "/": "/ar/about/",
+ * "/ar/services/#treatments". next.config.ts inlines STATIC_EXPORT into browser
+ * code for that build only; other builds keep URLs exactly as they are.
+ */
+export function sitePath(path: string): string {
+  return process.env.STATIC_EXPORT === "1" ? withTrailingSlash(path) : path;
+}
+
+/** "/ar/about#x" → "/ar/about/#x". Query and hash are kept; "/ar/" stays as it is. */
+export function withTrailingSlash(path: string): string {
+  const cut = path.search(/[?#]/);
+  const pathname = cut === -1 ? path : path.slice(0, cut);
+  const rest = cut === -1 ? "" : path.slice(cut);
+  return (pathname.endsWith("/") ? pathname : `${pathname}/`) + rest;
+}
+
+/** "/ar/about/" → "/ar/about", for comparing paths; "/" stays "/". */
+export function withoutTrailingSlash(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
 }
 
 /**

@@ -32,9 +32,6 @@ export function AboutIntro({ locale, content, doctorName }: AboutIntroProps) {
         </div>
 
         <div className="flex flex-col items-start gap-6">
-          <span className="eyebrow" data-reveal="">
-            {tr(content.eyebrow, locale)}
-          </span>
           <h2 id="intro-title" data-reveal="" style={delay(80)} className="text-gradient text-4xl leading-tight sm:text-5xl">
             {tr(content.title, locale)}
           </h2>

@@ -51,9 +51,9 @@ export function Footer({ locale, dict, site, footer, whatsappHref }: FooterProps
               <li key={item.key}>
                 <Link
                   href={resolveHref(locale, item.path)}
-                  className="group inline-flex items-center gap-2 text-mist/65 transition-colors hover:text-white"
+                  className="group footer-link"
                 >
-                  <span className="h-px w-3 bg-brand/60 transition-all duration-500 group-hover:w-5 group-hover:bg-brand-light" />
+                  <span className="footer-dash" />
                   {tr(item.label, locale)}
                 </Link>
               </li>

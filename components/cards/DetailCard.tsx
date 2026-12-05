@@ -40,16 +40,17 @@ export function DetailCard({ item, locale, index, labels }: DetailCardProps) {
               alt=""
               fill
               sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover transition-transform duration-[1.4s] ease-(--ease-lux) group-hover:scale-[1.07]"
+              className="card-zoom"
             />}
-            <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink-900 via-ink-900/10 to-transparent" />
+            <span aria-hidden="true" className="card-shade" />
           </span>
-          <span className="relative flex flex-1 flex-col gap-3 p-6 pt-8">
-            <span className="glass-chip absolute -top-6 end-5 h-12 w-12 rounded-2xl transition-transform duration-700 ease-(--ease-lux) group-hover:-translate-y-1 group-hover:rotate-6">
+          {/* card-* classes: app/globals.css */}
+          <span className="card-body">
+            <span className="glass-chip card-chip">
               <CmsIcon icon={item.icon} url={item.iconUrl} size={22} />
             </span>
             <span className="font-display text-xl text-white sm:text-[1.3rem]">{title}</span>
-            <span className="text-sm leading-relaxed text-mist/65">{tr(item.summary, locale)}</span>
+            <span className="copy-sm">{tr(item.summary, locale)}</span>
             <span className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-brand-light transition-colors group-hover:text-white">
               {labels.learnMore}
               <Icon name="plus" size={15} className="transition-transform duration-500 group-hover:rotate-90" />

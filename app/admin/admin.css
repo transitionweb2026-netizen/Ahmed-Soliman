@@ -18,6 +18,11 @@
   body { min-height: 100dvh; }
   :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
   [dir="rtl"] { font-family: var(--font-admin-ar), var(--font-admin), system-ui, sans-serif; }
+
+  /* <Icon> (components/ui/Icon.tsx): stroke icons and filled brand marks. */
+  :is(.icon, .icon-mark) { stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .icon { fill: none; stroke: currentColor; }
+  .icon-mark { fill: currentColor; stroke: none; }
 }
 
 @layer components {

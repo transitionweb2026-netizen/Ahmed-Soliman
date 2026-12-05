@@ -18,8 +18,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 export async function generateMetadata({ params }: PageProps<"/[locale]/services">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const hero = await getHero("services");
-  return pageMetadata(locale, "services", hero.image);
+  return pageMetadata(locale, "services");
 }
 
 function BenefitList({ items }: { items: string[] }) {
@@ -75,7 +74,6 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
         <div className="container-lux">
           <SectionHeader
             id="services-heading"
-            eyebrow={tr(servicesSection.eyebrow, locale)}
             title={tr(servicesSection.title, locale)}
             subtitle={tr(servicesSection.subtitle, locale)}
           />
@@ -145,7 +143,6 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
         <div className="container-lux">
           <SectionHeader
             id="treatments-heading"
-            eyebrow={tr(treatmentsSection.eyebrow, locale)}
             title={tr(treatmentsSection.title, locale)}
             subtitle={tr(treatmentsSection.subtitle, locale)}
           />

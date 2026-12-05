@@ -27,7 +27,7 @@ export function ReviewCard({ review, locale, ratingLabel, index }: ReviewCardPro
       className="glass glass-interactive flex h-full flex-col gap-5 overflow-hidden rounded-[1.75rem] p-6"
       data-tilt
     >
-      <div aria-hidden="true" className="absolute -end-8 -top-8 -z-10 h-24 w-24 rounded-full bg-brand/20 blur-2xl" />
+      <div aria-hidden="true" className="card-glow" />
       <div className="flex items-center justify-between">
         <div
           className="flex gap-1 text-brand-light"
@@ -35,7 +35,7 @@ export function ReviewCard({ review, locale, ratingLabel, index }: ReviewCardPro
           aria-label={ratingLabel.replace("{n}", formatNumber(review.rating))}
         >
           {Array.from({ length: review.rating }, (_, i) => (
-            <Icon key={i} name="star" size={15} fill="currentColor" />
+            <Icon key={i} name="star" size={15} className="fill-current" />
           ))}
         </div>
         <Icon name="quote" size={28} className="text-brand/50 rtl:-scale-x-100" />

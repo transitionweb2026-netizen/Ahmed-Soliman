@@ -5,13 +5,16 @@ import type { PageKey, SiteData } from "@/lib/cms/types";
 
 const pagePath = (page: PageKey) => (page === "home" ? "" : `/${page}`);
 
+/** The site's social-sharing image (public/og-dr-ahmed-soliman.jpg), used when the CMS sets none. */
+const SITE_OG_IMAGE = { url: "/og-dr-ahmed-soliman.jpg", width: 1200, height: 630, type: "image/jpeg" } as const;
+
 /**
  * Per-page metadata from the CMS SEO settings: title, description, canonical
  * + hreflang alternates, Open Graph and X cards. Empty CMS fields fall back to
- * the global site defaults; the OG image falls back to the page photo, then the
- * site's default OG image, then the branded /api/og card.
+ * the global site defaults; the OG image falls back to the site's default OG
+ * image in the CMS, then to the site's own image, /og-dr-ahmed-soliman.jpg.
  */
-export async function pageMetadata(locale: Locale, page: PageKey, pageImage?: string): Promise<Metadata> {
+export async function pageMetadata(locale: Locale, page: PageKey): Promise<Metadata> {
   const [seo, site] = await Promise.all([getSeo(page), getSiteData()]);
   const path = pagePath(page);
   const name = tr(site.settings.name, locale);
@@ -20,7 +23,8 @@ export async function pageMetadata(locale: Locale, page: PageKey, pageImage?: st
   const description = tr(seo.description, locale) || tr(site.settings.seoDescription, locale);
   const ogTitle = tr(seo.ogTitle, locale) || title;
   const ogDescription = tr(seo.ogDescription, locale) || description;
-  const ogImage = seo.ogImage || pageImage || site.settings.defaultOgImage || "/api/og";
+  const cmsOgImage = seo.ogImage || site.settings.defaultOgImage;
+  const ogImage = cmsOgImage ? { url: cmsOgImage } : SITE_OG_IMAGE;
   const languages = Object.fromEntries(locales.map((l) => [l, localePath(l, path)]));
 
   return {
@@ -39,9 +43,9 @@ export async function pageMetadata(locale: Locale, page: PageKey, pageImage?: st
       description: ogDescription,
       locale: ogLocale[locale],
       alternateLocale: ogLocale[otherLocale(locale)],
-      images: [{ url: ogImage, alt: ogTitle }],
+      images: [{ ...ogImage, alt: ogTitle }],
     },
-    twitter: { card: "summary_large_image", title: ogTitle, description: ogDescription, images: [ogImage] },
+    twitter: { card: "summary_large_image", title: ogTitle, description: ogDescription, images: [ogImage.url] },
   };
 }
 
@@ -55,7 +59,7 @@ export function physicianSchema(locale: Locale, site: SiteData, image?: string) 
     name: tr(settings.name, locale),
     description: tr(settings.tagline, locale),
     url: `${settings.url}${localePath(locale)}`,
-    ...(image ? { image } : {}),
+    ...(image ? { image: absoluteUrl(settings.url, image) } : {}),
     telephone: contact.phone,
     email: contact.email,
     medicalSpecialty: ["Orthopedic", "SportsMedicine"],
@@ -66,6 +70,11 @@ export function physicianSchema(locale: Locale, site: SiteData, image?: string) 
       : {}),
     sameAs: socials.map((s) => s.url),
   };
+}
+
+/** Structured data needs absolute URLs; the static export serves images as local paths ("/media/…"). */
+function absoluteUrl(siteUrl: string, url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `${siteUrl.replace(/\/+$/, "")}/${url.replace(/^\/+/, "")}`;
 }
 
 export function breadcrumbSchema(siteUrl: string, items: Array<{ name: string; path: string }>) {

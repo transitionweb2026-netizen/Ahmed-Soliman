@@ -32,13 +32,11 @@ import { VideoPlayer } from "@/components/video/VideoPlayer";
 export async function generateMetadata({ params }: PageProps<"/[locale]/about">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const hero = await getHero("about");
-  return pageMetadata(locale, "about", hero.image);
+  return pageMetadata(locale, "about");
 }
 
 type CardSectionProps = {
   id: string;
-  eyebrow: string;
   title: string;
   subtitle: string;
   items: DetailItem[];
@@ -48,13 +46,13 @@ type CardSectionProps = {
 };
 
 /** Header + cards that open detail modals (technologies, key areas). */
-function DetailCardSection({ id, eyebrow, title, subtitle, items, locale, labels, auroraSide }: CardSectionProps) {
+function DetailCardSection({ id, title, subtitle, items, locale, labels, auroraSide }: CardSectionProps) {
   if (!items.length) return null;
   return (
     <section aria-labelledby={id} className="section-y relative isolate">
       <Aurora className={auroraSide === "end" ? "-end-60 top-1/4" : "-start-60 top-1/4"} />
       <div className="container-lux">
-        <SectionHeader id={id} eyebrow={eyebrow} title={title} subtitle={subtitle} />
+        <SectionHeader id={id} title={title} subtitle={subtitle} />
         <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5 xl:gap-7">
           {items.map((item, i) => (
             <DetailCard key={item.id} item={item} locale={locale} index={i % 4} labels={labels} />
@@ -144,7 +142,6 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       {/* 3 — Latest technologies */}
       <DetailCardSection
         id="tech-title"
-        eyebrow={tr(techSection.eyebrow, locale)}
         title={tr(techSection.title, locale)}
         subtitle={tr(techSection.subtitle, locale)}
         items={technologies}
@@ -156,7 +153,6 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       {/* 4 — Key areas / main specialties */}
       <DetailCardSection
         id="areas-title"
-        eyebrow={tr(areasSection.eyebrow, locale)}
         title={tr(areasSection.title, locale)}
         subtitle={tr(areasSection.subtitle, locale)}
         items={specialties}
@@ -172,7 +168,6 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         <div className="container-lux">
           <SectionHeader
             id="journey-about-title"
-            eyebrow={tr(journeySection.eyebrow, locale)}
             title={tr(journeySection.title, locale)}
             subtitle={tr(journeySection.subtitle, locale)}
           />
@@ -188,7 +183,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       <section aria-labelledby="achievements-title" className="section-y relative isolate">
         <Aurora className="-start-60 top-1/4" />
         <div className="container-lux">
-          <SectionHeader id="achievements-title" eyebrow={tr(achievementsSection.eyebrow, locale)} title={tr(achievementsSection.title, locale)} />
+          <SectionHeader id="achievements-title" title={tr(achievementsSection.title, locale)} />
           <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {achievements.map((achievement, i) => (
               <li key={achievement.id}>
@@ -210,7 +205,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
                         </span>
                       )}
                       <h3 className="font-sans text-lg font-semibold text-white">{tr(achievement.title, locale)}</h3>
-                      <p className="text-sm leading-relaxed text-mist/65">{tr(achievement.text, locale)}</p>
+                      <p className="copy-sm">{tr(achievement.text, locale)}</p>
                     </div>
                   </div>
                 </GlassCard>
@@ -230,9 +225,6 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
           </div>
 
           <div className="flex flex-col items-start gap-6">
-            <span className="eyebrow" data-reveal="">
-              {tr(philosophy.eyebrow, locale)}
-            </span>
             <h2 id="philosophy-title" data-reveal="" style={delay(80)} className="text-gradient text-4xl leading-tight sm:text-5xl">
               {tr(philosophy.title, locale)}
             </h2>

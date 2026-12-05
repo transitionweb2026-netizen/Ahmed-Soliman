@@ -21,7 +21,6 @@ export function VideoSection({ locale, content, labels }: VideoSectionProps) {
       <div className="container-lux">
         <SectionHeader
           id="video-title"
-          eyebrow={tr(content.eyebrow, locale)}
           title={tr(content.title, locale)}
           subtitle={tr(content.subtitle, locale)}
         />

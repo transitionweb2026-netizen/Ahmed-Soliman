@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { latinDigits, latinDigitsDeep, type Localized } from "@/lib/i18n";
+import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { publicSupabase } from "@/lib/supabase/public";
+import { publicMediaUrl, type MediaVariant } from "@/lib/static-export/media-manifest";
 import { isIconName, type IconName } from "@/components/ui/Icon";
 import type {
   Achievement,
@@ -20,6 +22,7 @@ import type {
   Video,
 } from "@/content/types";
 import * as defaults from "./defaults";
+import { assertProductionSiteUrl, assertSafeCanonical, assertSupabaseEnv, isStrictCms, StrictCmsError } from "./strict";
 import { emptySection, formatDuration, type HeroContent, type MediaRef, type PageKey, type SectionContent, type SeoContent, type SiteData } from "./types";
 
 /*
@@ -30,6 +33,12 @@ import { emptySection, formatDuration, type HeroContent, type MediaRef, type Pag
  * The original content in lib/cms/defaults.ts is used only while the CMS is
  * not set up — no Supabase keys, or the database not seeded yet (no
  * site_settings row). Once seeded, an empty collection really is empty.
+ *
+ * Strict mode (STATIC_EXPORT=1, the static export build) never uses that
+ * built-in content: anything the CMS must provide but doesn't fails the build
+ * instead (see lib/cms/strict.ts). It also serves CMS images from the
+ * optimized local files prepared by `npm run build:static`
+ * (lib/static-export/media-manifest.ts); other builds keep the Supabase URLs.
  */
 
 type Row = Record<string, unknown>;
@@ -58,6 +67,7 @@ const icon = (row: Row, fallback: IconName = "sparkle"): IconName => (isIconName
 
 /** True when Supabase is configured and seeded; otherwise the site uses defaults. */
 export const isCmsLive = cache(async (): Promise<boolean> => {
+  if (isStrictCms()) return assertCmsReady();
   if (!publicSupabase) return false;
   const { data, error } = await publicSupabase.from("site_settings").select("id").maybeSingle();
   if (error) {
@@ -66,6 +76,25 @@ export const isCmsLive = cache(async (): Promise<boolean> => {
   }
   return Boolean(data);
 });
+
+/**
+ * Strict mode: Supabase is configured and reachable, the site_settings record
+ * exists and its website address is the production domain. Throws otherwise.
+ */
+async function assertCmsReady(): Promise<true> {
+  assertSupabaseEnv(supabaseUrl, supabaseAnonKey);
+  if (!publicSupabase) throw new StrictCmsError("The Supabase client is not configured.");
+  let result;
+  try {
+    result = await publicSupabase.from("site_settings").select("id, site_url").maybeSingle();
+  } catch (error) {
+    throw new StrictCmsError(`Supabase is unreachable: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (result.error) throw new StrictCmsError(`Could not read site_settings from Supabase (unreachable or query failed): ${result.error.message}`);
+  if (!result.data) throw new StrictCmsError("The site_settings record is missing, so the CMS is not set up. The static export never uses built-in content.");
+  assertProductionSiteUrl((result.data as Row).site_url);
+  return true;
+}
 
 async function rows(table: string, order: { column: string; ascending?: boolean } = { column: "sort_order" }): Promise<Row[]> {
   if (!publicSupabase) return [];
@@ -77,7 +106,7 @@ async function rows(table: string, order: { column: string; ascending?: boolean 
 type MediaRow = { id: string; public_url: string; alt_ar: string; alt_en: string; mime_type: string; duration_seconds: number | null };
 
 /** All media metadata, keyed by id (one query per render, shared by every getter). */
-const getMedia = cache(async (): Promise<Map<string, MediaRow>> => {
+export const getMedia = cache(async (): Promise<Map<string, MediaRow>> => {
   if (!publicSupabase) return new Map();
   const { data, error } = await publicSupabase.from("media").select("id, public_url, alt_ar, alt_en, mime_type, duration_seconds");
   if (error) throw new Error(`[cms] Could not load media: ${error.message}`);
@@ -88,11 +117,14 @@ function mediaRef(mediaMap: Map<string, MediaRow>, id: unknown): MediaRef | unde
   if (typeof id !== "string") return undefined;
   const m = mediaMap.get(id);
   if (!m) return undefined;
-  return { id: m.id, url: m.public_url, alt: { ar: m.alt_ar, en: m.alt_en }, mime: m.mime_type, duration: m.duration_seconds };
+  return { id: m.id, url: publicMediaUrl(m.public_url, m.mime_type), alt: { ar: m.alt_ar, en: m.alt_en }, mime: m.mime_type, duration: m.duration_seconds };
 }
 
-function mediaUrl(mediaMap: Map<string, MediaRow>, id: unknown): string | undefined {
-  return mediaRef(mediaMap, id)?.url;
+/** The URL of a media file; "og" and "original" pick the social-card / favicon file in the static export. */
+function mediaUrl(mediaMap: Map<string, MediaRow>, id: unknown, variant: MediaVariant = "src"): string | undefined {
+  if (variant === "src") return mediaRef(mediaMap, id)?.url;
+  const m = typeof id === "string" ? mediaMap.get(id) : undefined;
+  return m ? publicMediaUrl(m.public_url, m.mime_type, variant) : undefined;
 }
 
 /** Load a collection from Supabase, or return the built-in content before setup. */
@@ -114,6 +146,9 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
     getMedia(),
   ]);
   if (settingsRes.error) throw new Error(`[cms] Could not load site settings: ${settingsRes.error.message}`);
+  const strict = isStrictCms();
+  if (strict && contactRes.error) throw new StrictCmsError(`Could not load contact_info: ${contactRes.error.message}`);
+  if (strict && !contactRes.data) throw new StrictCmsError("The contact_info record is missing (phone, WhatsApp, address). Save Contact info in the CMS, then rebuild.");
   const s = settingsRes.data as Row;
   const c = (contactRes.data ?? {}) as Row;
   const phone = str(c, "phone");
@@ -122,11 +157,12 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
     settings: {
       name: loc(s, "site_name"),
       tagline: loc(s, "tagline"),
-      url: str(s, "site_url") || defaultSite.settings.url,
+      // Strict mode: the verified production address, without a trailing slash.
+      url: strict ? assertProductionSiteUrl(s.site_url) : str(s, "site_url") || defaultSite.settings.url,
       seoTitle: loc(s, "seo_title"),
       seoDescription: loc(s, "seo_description"),
-      defaultOgImage: mediaUrl(media, s.default_og_image_id),
-      favicon: mediaUrl(media, s.favicon_id),
+      defaultOgImage: mediaUrl(media, s.default_og_image_id, "og"),
+      favicon: mediaUrl(media, s.favicon_id, "original"),
     },
     contact: {
       phone,
@@ -163,10 +199,15 @@ export const getHero = cache(async (page: PageKey): Promise<HeroContent> => {
     getMedia(),
   ]);
   if (error) throw new Error(`[cms] Could not load the ${page} hero: ${error.message}`);
-  if (!data) return fallback;
+  if (!data) {
+    if (isStrictCms()) throw new StrictCmsError(`The ${page} page hero is missing in the CMS (heroes.page_key = "${page}"). Save it in the CMS, then rebuild.`);
+    return fallback;
+  }
   const r = data as Row;
+  const image = mediaUrl(media, r.image_id);
+  if (!image && isStrictCms()) throw new StrictCmsError(`The ${page} page hero has no image in the CMS. Choose one, then rebuild.`);
   return {
-    image: mediaUrl(media, r.image_id) ?? fallback.image,
+    image: image ?? fallback.image,
     mobileImage: mediaUrl(media, r.image_mobile_id) ?? undefined,
     eyebrow: loc(r, "eyebrow"),
     title: loc(r, "title"),
@@ -178,7 +219,7 @@ export const getHero = cache(async (page: PageKey): Promise<HeroContent> => {
   };
 });
 
-const getAllSections = cache(async (): Promise<Record<string, SectionContent>> => {
+export const getAllSections = cache(async (): Promise<Record<string, SectionContent>> => {
   if (!(await isCmsLive())) return defaultSections;
   const [data, media] = await Promise.all([rows("sections", { column: "section_key" }), getMedia()]);
   const result: Record<string, SectionContent> = {};
@@ -213,15 +254,20 @@ export const getSeo = cache(async (page: PageKey): Promise<SeoContent> => {
     getMedia(),
   ]);
   if (error) throw new Error(`[cms] Could not load SEO for ${page}: ${error.message}`);
-  if (!data) return fallback;
+  if (!data) {
+    if (isStrictCms()) throw new StrictCmsError(`The ${page} page SEO settings are missing in the CMS (seo_pages.page_key = "${page}"). Save them in the CMS, then rebuild.`);
+    return fallback;
+  }
   const r = data as Row;
+  const canonical = str(r, "canonical_url");
   return {
     title: loc(r, "title"),
     description: loc(r, "description"),
-    canonical: str(r, "canonical_url"),
+    // Strict mode: only an override that stays on the production site.
+    canonical: isStrictCms() ? assertSafeCanonical(canonical, page) : canonical,
     ogTitle: loc(r, "og_title"),
     ogDescription: loc(r, "og_description"),
-    ogImage: mediaUrl(media, r.og_image_id),
+    ogImage: mediaUrl(media, r.og_image_id, "og"),
   };
 });
 

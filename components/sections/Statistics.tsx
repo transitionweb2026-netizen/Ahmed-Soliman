@@ -25,7 +25,7 @@ export function Statistics({ locale, stats, label }: StatisticsProps) {
                 delay={i * 110}
                 className="flex h-full flex-col gap-3 overflow-hidden rounded-3xl p-4 sm:p-5 lg:gap-4 lg:p-6"
               >
-                <div aria-hidden="true" className="absolute -end-8 -top-8 -z-10 h-24 w-24 rounded-full bg-brand/20 blur-2xl" />
+                <div aria-hidden="true" className="card-glow" />
                 <span className="glass-chip h-9 w-9 rounded-xl sm:h-10 sm:w-10">
                   <CmsIcon icon={stat.icon} url={stat.iconUrl} size={17} />
                 </span>

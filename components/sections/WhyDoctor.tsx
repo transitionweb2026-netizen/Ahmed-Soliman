@@ -11,7 +11,7 @@ type WhyDoctorProps = {
   reasons: Reason[];
   /** Optional stat shown as the floating badge (the first statistic). */
   badge?: Stat;
-  /** CMS block "home.why" (eyebrow, title, subtitle, image). */
+  /** CMS block "home.why" (title, subtitle, image). */
   content: SectionContent;
 };
 
@@ -26,7 +26,6 @@ export function WhyDoctor({ locale, reasons, badge, content }: WhyDoctorProps) {
       <div className="container-lux grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
         <div className="flex flex-col gap-8">
           <header className="flex flex-col items-start gap-5" data-reveal="">
-            <span className="eyebrow">{tr(content.eyebrow, locale)}</span>
             <h2 id="why-title" className="text-gradient text-4xl leading-tight sm:text-5xl">
               {tr(content.title, locale)}
             </h2>
@@ -42,13 +41,13 @@ export function WhyDoctor({ locale, reasons, badge, content }: WhyDoctorProps) {
                 className="group glass glass-soft glass-interactive relative flex gap-5 overflow-hidden rounded-2xl p-5"
               >
                 {/* Accent line on the start edge */}
-                <span aria-hidden="true" className="absolute inset-y-4 start-0 w-[3px] rounded-full bg-linear-to-b from-brand-light via-brand to-brand-deep opacity-60 transition-opacity group-hover:opacity-100" />
+                <span aria-hidden="true" className="why-bar" />
                 <span className="glass-chip h-12 w-12 shrink-0 rounded-xl">
                   <CmsIcon icon={reason.icon} url={reason.iconUrl} size={22} />
                 </span>
                 <div className="flex flex-col gap-1.5">
                   <h3 className="font-sans text-base font-semibold text-white sm:text-lg">{tr(reason.title, locale)}</h3>
-                  <p className="text-sm leading-relaxed text-mist/65">{tr(reason.text, locale)}</p>
+                  <p className="copy-sm">{tr(reason.text, locale)}</p>
                 </div>
               </li>
             ))}

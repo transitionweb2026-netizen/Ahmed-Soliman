@@ -26,7 +26,6 @@ export function FeaturedVideos({ locale, videos, content, videoLabels }: Feature
       <div className="container-lux">
         <SectionHeader
           id="featured-title"
-          eyebrow={tr(content.eyebrow, locale)}
           title={tr(content.title, locale)}
           subtitle={tr(content.subtitle, locale)}
         />

@@ -12,8 +12,7 @@ import { Aurora } from "@/components/ui/Aurora";
 export async function generateMetadata({ params }: PageProps<"/[locale]/articles">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const hero = await getHero("articles");
-  return pageMetadata(locale, "articles", hero.image);
+  return pageMetadata(locale, "articles");
 }
 
 export default async function ArticlesPage({ params }: PageProps<"/[locale]/articles">) {

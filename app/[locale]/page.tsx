@@ -85,7 +85,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       {services.length > 0 && (
         <CardShowcase
           id="services-title"
-          eyebrow={tr(servicesSection.eyebrow, locale)}
           title={tr(servicesSection.title, locale)}
           subtitle={tr(servicesSection.subtitle, locale)}
           cta={{ label: tr(servicesSection.button.label, locale), href: resolveHref(locale, servicesSection.button.href) }}
@@ -100,7 +99,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       {treatments.length > 0 && (
         <CardShowcase
           id="treatments-title"
-          eyebrow={tr(treatmentsSection.eyebrow, locale)}
           title={tr(treatmentsSection.title, locale)}
           subtitle={tr(treatmentsSection.subtitle, locale)}
           cta={{ label: tr(treatmentsSection.button.label, locale), href: resolveHref(locale, treatmentsSection.button.href) }}

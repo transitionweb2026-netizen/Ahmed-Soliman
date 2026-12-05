@@ -1,0 +1,84 @@
+# aspaincare.com: public website (static export) on Hostinger (LiteSpeed / Apache).
+#
+# Copied into out/ by `npm run build:static`; nothing is uploaded automatically.
+# Upload the contents of out/ to public_html/, including the hidden .htaccess
+# files (this one and those in _next/static/, media/, fonts/ and images/).
+#
+# /admin is deliberately not handled here. The admin CMS stays on Vercel; how
+# aspaincare.com/admin reaches it must be designed and verified separately,
+# before deployment.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+# Branded "page not found" page, served with a real 404 status.
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+
+<IfModule mod_mime.c>
+  AddType text/plain .txt
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddCharset utf-8 .html .txt .xml .css .js .json
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. One canonical address: https://aspaincare.com (www and http redirect permanently).
+  RewriteCond %{HTTP_HOST} ^www\.(aspaincare\.com)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
+  # The X-Forwarded-Proto check avoids a redirect loop when a CDN in front already uses HTTPS.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
+  # 2. "/" opens the visitor's last chosen language (cookie set by the language switcher), else Arabic.
+  #    Same behaviour as the Vercel proxy. Temporary (302) because it depends on the visitor.
+  RewriteCond %{HTTP_COOKIE} (^|;\s*)NEXT_LOCALE=en(;|$)
+  RewriteRule ^$ https://%{HTTP_HOST}/en/ [R=302,L]
+  RewriteRule ^$ https://%{HTTP_HOST}/ar/ [R=302,L]
+
+  # 3. Paths without a language (/about) go to that page in the visitor's language, like on Vercel.
+  #    Real files and folders, /admin, and file-like paths (with an extension) are left alone.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/(ar|en|admin|_next|media|fonts|images)(/|$)
+  RewriteCond %{REQUEST_URI} !\.[a-z0-9]+$ [NC]
+  RewriteCond %{HTTP_COOKIE} (^|;\s*)NEXT_LOCALE=en(;|$)
+  RewriteRule ^(.+?)/?$ https://%{HTTP_HOST}/en/$1/ [R=302,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/(ar|en|admin|_next|media|fonts|images)(/|$)
+  RewriteCond %{REQUEST_URI} !\.[a-z0-9]+$ [NC]
+  RewriteRule ^(.+?)/?$ https://%{HTTP_HOST}/ar/$1/ [R=302,L]
+
+  # 4. Every page is a folder: /ar/about → /ar/about/ (the canonical address), permanently.
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.+)$ https://%{HTTP_HOST}/$1/ [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Pages, navigation data (.txt), sitemap and robots: always revalidated, so a new publish shows at once.
+  <FilesMatch "\.(html|txt|xml)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Site-wide files whose names never change.
+  <FilesMatch "^(og-dr-ahmed-soliman\.jpg|favicon\.ico|icon-192\.png|apple-touch-icon\.png)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  # Long-lived caching for _next/static/ and media/ (file names change with their content)
+  # is set by the .htaccess files in those folders.
+
+  # Enable only after HTTPS works on aspaincare.com (and www, if used); browsers then refuse plain HTTP for a year.
+  # Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript text/javascript application/json image/svg+xml
+</IfModule>

@@ -13,8 +13,7 @@ import { VideoCard } from "@/components/video/VideoCard";
 export async function generateMetadata({ params }: PageProps<"/[locale]/videos">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const hero = await getHero("videos");
-  return pageMetadata(locale, "videos", hero.image);
+  return pageMetadata(locale, "videos");
 }
 
 export default async function VideosPage({ params }: PageProps<"/[locale]/videos">) {

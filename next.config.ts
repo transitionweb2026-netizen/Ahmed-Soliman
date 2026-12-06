@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
+  // The public site is the static copy on aspaincare.com (Hostinger). The pages
+  // served from *.vercel.app (next to the admin CMS) are a preview of the CMS
+  // content and must stay out of search results. Matched on the host name, so
+  // a custom domain pointed at this deployment is never affected.
+  async headers() {
+    return [{ source: "/:path*", has: [{ type: "host", value: "(?<sub>.+)\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+  },
 };
 
 /**

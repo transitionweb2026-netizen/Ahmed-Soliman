@@ -103,12 +103,12 @@ async function rows(table: string, order: { column: string; ascending?: boolean 
   return (data ?? []) as Row[];
 }
 
-type MediaRow = { id: string; public_url: string; alt_ar: string; alt_en: string; mime_type: string; duration_seconds: number | null };
+type MediaRow = { id: string; public_url: string; alt_ar: string; alt_en: string; mime_type: string; duration_seconds: number | null; created_at: string };
 
 /** All media metadata, keyed by id (one query per render, shared by every getter). */
 export const getMedia = cache(async (): Promise<Map<string, MediaRow>> => {
   if (!publicSupabase) return new Map();
-  const { data, error } = await publicSupabase.from("media").select("id, public_url, alt_ar, alt_en, mime_type, duration_seconds");
+  const { data, error } = await publicSupabase.from("media").select("id, public_url, alt_ar, alt_en, mime_type, duration_seconds, created_at");
   if (error) throw new Error(`[cms] Could not load media: ${error.message}`);
   return new Map((data as MediaRow[]).map((m) => [m.id, m]));
 });
@@ -117,7 +117,14 @@ function mediaRef(mediaMap: Map<string, MediaRow>, id: unknown): MediaRef | unde
   if (typeof id !== "string") return undefined;
   const m = mediaMap.get(id);
   if (!m) return undefined;
-  return { id: m.id, url: publicMediaUrl(m.public_url, m.mime_type), alt: { ar: m.alt_ar, en: m.alt_en }, mime: m.mime_type, duration: m.duration_seconds };
+  return {
+    id: m.id,
+    url: publicMediaUrl(m.public_url, m.mime_type),
+    alt: { ar: m.alt_ar, en: m.alt_en },
+    mime: m.mime_type,
+    duration: m.duration_seconds,
+    createdAt: m.created_at,
+  };
 }
 
 /** The URL of a media file; "og" and "original" pick the social-card / favicon file in the static export. */
@@ -398,6 +405,8 @@ export const getVideos = cache(() =>
       description: loc(r, "description"),
       category: loc(r, "category"),
       duration: str(r, "duration") || formatDuration(file?.duration),
+      durationSeconds: file?.duration ?? undefined,
+      uploadDate: file?.createdAt,
       poster: mediaUrl(m, r.poster_id) ?? "",
       src: file?.url,
       youtubeId: str(r, "youtube_id") || undefined,
@@ -438,6 +447,12 @@ export const getArticles = cache(() =>
     { column: "sort_order" },
   ),
 );
+
+/** One article by slug, for the article detail route (app/[locale]/articles/[slug]). */
+export const getArticle = cache(async (slug: string): Promise<Article | undefined> => {
+  const articles = await getArticles();
+  return articles.find((article) => article.slug === slug);
+});
 
 export const getReviews = cache(() =>
   collection<Review>("reviews", defaultContent.reviews, (r, m) => ({

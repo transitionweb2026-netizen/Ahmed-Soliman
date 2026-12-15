@@ -40,6 +40,7 @@ export const GETTER_CALLS = {
   getVideos: "once",
   getFeaturedVideos: "skip: a subset of getVideos",
   getArticles: "once",
+  getArticle: "skip: one article of getArticles, looked up by slug",
   getReviews: "once",
   getFaqs: "once",
 } as const satisfies Record<keyof DataModule, string>;

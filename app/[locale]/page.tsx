@@ -14,7 +14,8 @@ import {
   getStats,
   getTreatments,
 } from "@/lib/cms/data";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, videoObjectSchema } from "@/lib/seo";
+import { sectionVideo } from "@/lib/cms/types";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 import { TreatmentCard } from "@/components/cards/TreatmentCard";
 import { AboutIntro } from "@/components/sections/AboutIntro";
@@ -66,6 +67,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       acceptedAnswer: { "@type": "Answer", text: tr(faq.answer, locale) },
     })),
   };
+
+  // The large cinematic video (section 4) and the featured videos (section 9).
+  const videoSchemas = [sectionVideo("home-video", video), ...featured]
+    .map((v) => videoObjectSchema(v, locale, site.settings.url))
+    .filter((schema) => schema != null);
 
   return (
     <>
@@ -131,6 +137,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       {/* 11 — Global CTA is rendered by the layout so it is identical on every page. */}
       {faqs.length > 0 && <JsonLd data={faqSchema} />}
+      {videoSchemas.length > 0 && <JsonLd data={videoSchemas} />}
     </>
   );
 }

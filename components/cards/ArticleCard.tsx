@@ -1,19 +1,15 @@
-"use client";
-
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { formatDate, formatNumber, tr, type Locale } from "@/lib/i18n";
+import { formatDate, formatNumber, localePath, tr, type Locale } from "@/lib/i18n";
 import { delay } from "@/lib/motion";
 import type { Article } from "@/content/types";
-import { ArticleBody } from "@/components/articles/ArticleBody";
 import { Icon } from "@/components/ui/Icon";
-import { Modal } from "@/components/ui/Modal";
 
 type ArticleCardProps = {
   article: Article;
   locale: Locale;
-  labels: { readMore: string; minRead: string; featured?: string; close: string };
+  labels: { readMore: string; minRead: string; featured?: string };
   index?: number;
   /** Wide horizontal layout for the lead story. */
   featured?: boolean;
@@ -35,10 +31,19 @@ function Meta({ article, locale, minRead }: { article: Article; locale: Locale; 
   );
 }
 
-/** Article preview card; the full article opens in a scrollable modal. */
+/**
+ * Article preview card; the title links to the article's own page
+ * (app/[locale]/articles/[slug]), so the full text is real, indexable HTML
+ * rather than only appearing inside a client-side modal.
+ *
+ * The lead story's title is the page's only <h2> (CmsHero renders the <h1>);
+ * every other card's title is an <h3> — a sequential heading order with no
+ * heading level skipped.
+ */
 export function ArticleCard({ article, locale, labels, index = 0, featured = false }: ArticleCardProps) {
-  const [open, setOpen] = useState(false);
   const title = tr(article.title, locale);
+  const href = localePath(locale, `/articles/${article.slug}`);
+  const TitleTag = featured ? "h2" : "h3";
 
   return (
     <article data-reveal="" style={delay(index * 110)} className="h-full">
@@ -63,17 +68,12 @@ export function ArticleCard({ article, locale, labels, index = 0, featured = fal
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-mist/55">
               <Meta article={article} locale={locale} minRead={labels.minRead} />
             </p>
-            <h3 className={cn("leading-snug text-white", featured ? "text-2xl sm:text-3xl lg:text-4xl" : "text-xl")}>
-              {/* Stretched button makes the whole card open the article. */}
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-haspopup="dialog"
-                className="text-start after:absolute after:inset-0 after:z-10 after:rounded-[inherit] focus-visible:outline-none"
-              >
+            <TitleTag className={cn("leading-snug text-white", featured ? "text-2xl sm:text-3xl lg:text-4xl" : "text-xl")}>
+              {/* Stretched link makes the whole card open the article's own page. */}
+              <Link href={href} className="text-start after:absolute after:inset-0 after:z-10 after:rounded-[inherit] focus-visible:outline-none">
                 {title}
-              </button>
-            </h3>
+              </Link>
+            </TitleTag>
             <p className={cn("leading-relaxed text-mist/65", featured ? "text-base sm:text-lg" : "text-sm")}>
               {tr(article.excerpt, locale)}
             </p>
@@ -84,32 +84,6 @@ export function ArticleCard({ article, locale, labels, index = 0, featured = fal
           </div>
         </div>
       </div>
-
-      {/* Cover image, then category · date · reading time, the title and the text as plain paragraphs. */}
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title={title}
-        closeLabel={labels.close}
-        media={
-          <div className="frame-inner relative aspect-video">
-            {article.image && <Image src={article.image} alt={title} fill sizes="(min-width: 768px) 750px, 95vw" className="object-cover" />}
-            <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink-950/65 via-ink-950/10 to-transparent" />
-          </div>
-        }
-        kicker={
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-mist/60">
-            <span className="glass rounded-full px-3 py-1 font-semibold text-brand-pale">{tr(article.category, locale)}</span>
-            <time dateTime={article.date}>{formatDate(article.date, locale)}</time>
-            <span aria-hidden="true">·</span>
-            <span>
-              {formatNumber(article.readMinutes)} {labels.minRead}
-            </span>
-          </p>
-        }
-      >
-        <ArticleBody blocks={article.body[locale]} locale={locale} />
-      </Modal>
     </article>
   );
 }

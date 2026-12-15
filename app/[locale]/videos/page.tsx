@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/dictionary";
 import { isLocale, localePath, tr } from "@/lib/i18n";
 import { delay } from "@/lib/motion";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, pageMetadata, videoObjectSchema } from "@/lib/seo";
 import { getHero, getSiteData, getVideos } from "@/lib/cms/data";
 import { CmsHero } from "@/components/sections/CmsHero";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -51,10 +51,13 @@ export default async function VideosPage({ params }: PageProps<"/[locale]/videos
       )}
 
       <JsonLd
-        data={breadcrumbSchema(site.settings.url, [
-          { name: dict.common.home, path: localePath(locale) },
-          { name: title, path: localePath(locale, "/videos") },
-        ])}
+        data={[
+          ...videos.map((video) => videoObjectSchema(video, locale, site.settings.url)).filter((schema) => schema != null),
+          breadcrumbSchema(site.settings.url, [
+            { name: dict.common.home, path: localePath(locale) },
+            { name: title, path: localePath(locale, "/videos") },
+          ]),
+        ]}
       />
     </>
   );

@@ -57,6 +57,10 @@ export type Video = {
   description?: Localized;
   category?: Localized;
   duration: string;
+  /** The uploaded file's real duration in seconds (captured at upload, lib/cms/upload.ts), for VideoObject structured data. */
+  durationSeconds?: number;
+  /** The uploaded file's upload date (media.created_at), for VideoObject structured data. */
+  uploadDate?: string;
   poster: string;
   /** Uploaded file, e.g. a Supabase Storage URL or "/videos/knee-pain.mp4". */
   src?: string;

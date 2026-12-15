@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:static": "node --conditions=react-server --import tsx scripts/static/build-static.mts",
+    "postbuild:static": "npm run validate:static",
     "validate:static": "node --import tsx scripts/static/validate-export.mts",
     "start": "next start",
     "lint": "eslint",

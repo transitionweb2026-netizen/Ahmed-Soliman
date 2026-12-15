@@ -12,6 +12,8 @@ export type MediaRef = {
   mime?: string;
   /** Seconds, for videos (captured at upload). */
   duration?: number | null;
+  /** When the file was uploaded (media.created_at), ISO 8601. */
+  createdAt?: string;
 };
 
 /** A button: label per language + a link. Internal links are stored without the locale ("/contact"). */
@@ -132,6 +134,8 @@ export function sectionVideo(id: string, section: SectionContent): Video {
     id,
     title: section.caption,
     duration: formatDuration(section.video?.duration),
+    durationSeconds: section.video?.duration ?? undefined,
+    uploadDate: section.video?.createdAt,
     poster: section.poster?.url ?? "",
     src: section.video?.url,
   };

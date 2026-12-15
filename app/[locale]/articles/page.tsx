@@ -20,7 +20,7 @@ export default async function ArticlesPage({ params }: PageProps<"/[locale]/arti
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
   const [site, hero, articles] = await Promise.all([getSiteData(), getHero("articles"), getArticles()]);
-  const labels = { ...dict.articlesPage, close: dict.common.close };
+  const labels = dict.articlesPage;
   const title = tr(hero.title, locale);
   // Published articles in the CMS display order; the first is the featured lead story.
   const [lead, ...rest] = articles;

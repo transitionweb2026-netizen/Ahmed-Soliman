@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { defaultLocale, locales, localePath, ogLocale, otherLocale, tr, type Locale } from "@/lib/i18n";
 import { getSeo, getSiteData } from "@/lib/cms/data";
 import type { PageKey, SiteData } from "@/lib/cms/types";
+import type { Video } from "@/content/types";
 
 const pagePath = (page: PageKey) => (page === "home" ? "" : `/${page}`);
 
@@ -88,4 +89,36 @@ export function breadcrumbSchema(siteUrl: string, items: Array<{ name: string; p
       item: `${siteUrl}${item.path}`,
     })),
   };
+}
+
+/**
+ * schema.org VideoObject for a CMS video, from fields already stored for it
+ * (title, poster/thumbnail, upload date, the file's own auto-captured
+ * duration). Returns null when there isn't enough to describe the video (no
+ * title or no poster) rather than inventing anything.
+ */
+export function videoObjectSchema(video: Video, locale: Locale, siteUrl: string): Record<string, unknown> | null {
+  const name = tr(video.title, locale);
+  if (!name || !video.poster) return null;
+  const description = (video.description && tr(video.description, locale)) || name;
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name,
+    description,
+    thumbnailUrl: [absoluteUrl(siteUrl, video.poster)],
+    ...(video.uploadDate ? { uploadDate: video.uploadDate } : {}),
+    ...(video.durationSeconds ? { duration: isoDuration(video.durationSeconds) } : {}),
+    ...(video.src ? { contentUrl: absoluteUrl(siteUrl, video.src) } : {}),
+    ...(video.youtubeId ? { embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtubeId}` } : {}),
+  };
+}
+
+/** Seconds → ISO 8601 duration ("PT1M33S"), for VideoObject.duration. */
+function isoDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `PT${h ? `${h}H` : ""}${m ? `${m}M` : ""}${s || (!h && !m) ? `${s}S` : ""}`;
 }

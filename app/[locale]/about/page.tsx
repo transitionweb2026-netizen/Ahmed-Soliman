@@ -4,7 +4,7 @@ import { getDictionary } from "@/lib/dictionary";
 import Image from "next/image";
 import { isLocale, localePath, tr } from "@/lib/i18n";
 import { delay } from "@/lib/motion";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema, pageMetadata, videoObjectSchema } from "@/lib/seo";
 import {
   getAchievements,
   getHero,
@@ -41,11 +41,11 @@ type CardSectionProps = {
   subtitle: string;
   items: DetailItem[];
   locale: Locale;
-  labels: { learnMore: string; close: string; highlights: string };
+  labels: { learnMore: string; highlights: string };
   auroraSide: "start" | "end";
 };
 
-/** Header + cards that open detail modals (technologies, key areas). */
+/** Header + cards whose full detail text expands in place (technologies, key areas). */
 function DetailCardSection({ id, title, subtitle, items, locale, labels, auroraSide }: CardSectionProps) {
   if (!items.length) return null;
   return (
@@ -68,7 +68,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
   const t = dict.about;
-  const modalLabels = { learnMore: dict.common.learnMore, close: dict.common.close, highlights: dict.services.benefits };
+  const detailLabels = { learnMore: dict.common.learnMore, highlights: dict.services.benefits };
 
   const [site, hero, technologies, specialties, milestones, achievements] = await Promise.all([
     getSiteData(),
@@ -146,7 +146,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         subtitle={tr(techSection.subtitle, locale)}
         items={technologies}
         locale={locale}
-        labels={modalLabels}
+        labels={detailLabels}
         auroraSide="end"
       />
 
@@ -157,7 +157,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         subtitle={tr(areasSection.subtitle, locale)}
         items={specialties}
         locale={locale}
-        labels={modalLabels}
+        labels={detailLabels}
         auroraSide="start"
       />
 
@@ -247,10 +247,13 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       </section>
 
       <JsonLd
-        data={breadcrumbSchema(site.settings.url, [
-          { name: dict.common.home, path: localePath(locale) },
-          { name: tr(hero.title, locale), path: localePath(locale, "/about") },
-        ])}
+        data={[
+          ...[videoObjectSchema(aboutVideo, locale, site.settings.url)].filter((schema) => schema != null),
+          breadcrumbSchema(site.settings.url, [
+            { name: dict.common.home, path: localePath(locale) },
+            { name: tr(hero.title, locale), path: localePath(locale, "/about") },
+          ]),
+        ]}
       />
     </>
   );

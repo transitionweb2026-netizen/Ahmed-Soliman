@@ -75,8 +75,15 @@ AddDefaultCharset utf-8
   # Long-lived caching for _next/static/ and media/ (file names change with their content)
   # is set by the .htaccess files in those folders.
 
-  # Enable only after HTTPS works on aspaincare.com (and www, if used); browsers then refuse plain HTTP for a year.
-  # Header always set Strict-Transport-Security "max-age=31536000"
+  # Not to be shown inside other sites' frames; no camera, microphone or location access.
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # What pages may load: own files; videos from the CMS storage (Supabase); the Google Maps
+  # embed (Contact) and YouTube embeds (videos with a YouTube id). Next.js puts its page data
+  # in inline scripts, hence 'unsafe-inline' for scripts and styles.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://aqygzlooqdedohwadizn.supabase.co; font-src 'self'; media-src 'self' blob: https://aqygzlooqdedohwadizn.supabase.co; connect-src 'self' https://aqygzlooqdedohwadizn.supabase.co; frame-src https://www.google.com https://maps.google.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  # HTTPS works on aspaincare.com and www.aspaincare.com (checked 2026-12-23): browsers refuse plain HTTP for a year (they ignore this header on plain HTTP).
+  Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>
 
 <IfModule mod_deflate.c>

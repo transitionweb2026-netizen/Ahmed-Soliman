@@ -70,7 +70,7 @@ export function ArticleCard({ article, locale, labels, index = 0, featured = fal
             </p>
             <TitleTag className={cn("leading-snug text-white", featured ? "text-2xl sm:text-3xl lg:text-4xl" : "text-xl")}>
               {/* Stretched link makes the whole card open the article's own page. */}
-              <Link href={href} className="text-start after:absolute after:inset-0 after:z-10 after:rounded-[inherit] focus-visible:outline-none">
+              <Link href={href} className="text-start after:absolute after:inset-0 after:z-10 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand-light">
                 {title}
               </Link>
             </TitleTag>

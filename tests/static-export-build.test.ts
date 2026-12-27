@@ -191,7 +191,10 @@ describe("files for the static host", () => {
     assert.match(rules, /Header set Cache-Control "no-cache"/);
     assert.ok(rules.includes('<FilesMatch "^(og-dr-ahmed-soliman\\.jpg|favicon\\.ico|icon-192\\.png|apple-touch-icon\\.png)$">'), "one-day cache for the site files");
     assert.doesNotMatch(rules, /vercel|\[P[,\]]|ProxyPass/i, "no assumed /admin proxy");
-    assert.doesNotMatch(rules, /^\s*Header always set Strict-Transport-Security/m, "HSTS stays off until HTTPS is verified");
+    // HTTPS works on aspaincare.com and www (verified 2026-12-23), so HSTS is on, with the other security headers.
+    assert.match(rules, /^\s*Header always set Strict-Transport-Security "max-age=31536000"$/m);
+    assert.match(rules, /^\s*Header always set X-Frame-Options "SAMEORIGIN"$/m);
+    assert.match(rules, /^\s*Header always set Content-Security-Policy ".*frame-src [^;]*https:\/\/www\.youtube-nocookie\.com[^;]*;.*frame-ancestors 'self'/m);
     const immutable = (dir: string) => readFileSync(path.join(root, "deploy", "hostinger", "public_html", dir, ".htaccess"), "utf8");
     assert.match(immutable("_next/static"), /max-age=31536000, immutable/);
     assert.match(immutable("media"), /max-age=31536000, immutable[\s\S]*sandbox/);

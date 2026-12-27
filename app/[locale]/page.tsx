@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/dictionary";
-import { isLocale, resolveHref, tr } from "@/lib/i18n";
+import { isLocale, localePath, resolveHref, tr } from "@/lib/i18n";
 import {
   getFaqs,
   getFeaturedVideos,
@@ -16,6 +16,8 @@ import {
 } from "@/lib/cms/data";
 import { pageMetadata, videoObjectSchema } from "@/lib/seo";
 import { sectionVideo } from "@/lib/cms/types";
+import { modalEntries, serviceDetailLabels, serviceHref } from "@/lib/services";
+import { ServiceModalHost } from "@/components/services/ServiceModalHost";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 import { TreatmentCard } from "@/components/cards/TreatmentCard";
 import { AboutIntro } from "@/components/sections/AboutIntro";
@@ -68,6 +70,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     })),
   };
 
+  // The cards shown below open their detail in a pop-up with the item's own URL.
+  const shownServices = services.slice(0, 4);
+  const shownTreatments = treatments.slice(0, 4);
+  const cardEntries = modalEntries(locale, [
+    ...shownServices.map((item) => ({ kind: "service" as const, item })),
+    ...shownTreatments.map((item) => ({ kind: "treatment" as const, item })),
+  ]);
+
   // The large cinematic video (section 4) and the featured videos (section 9).
   const videoSchemas = [sectionVideo("home-video", video), ...featured]
     .map((v) => videoObjectSchema(v, locale, site.settings.url))
@@ -95,8 +105,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           subtitle={tr(servicesSection.subtitle, locale)}
           cta={{ label: tr(servicesSection.button.label, locale), href: resolveHref(locale, servicesSection.button.href) }}
         >
-          {services.slice(0, 4).map((service, i) => (
-            <ServiceCard key={service.slug} service={service} locale={locale} index={i} />
+          {shownServices.map((service, i) => (
+            <ServiceCard key={service.slug} service={service} locale={locale} index={i} href={serviceHref(locale, service.slug)} />
           ))}
         </CardShowcase>
       )}
@@ -110,8 +120,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           cta={{ label: tr(treatmentsSection.button.label, locale), href: resolveHref(locale, treatmentsSection.button.href) }}
           auroraSide="start"
         >
-          {treatments.slice(0, 4).map((treatment, i) => (
-            <TreatmentCard key={treatment.slug} treatment={treatment} locale={locale} index={i} sessionsLabel={dict.treatments.sessions} />
+          {shownTreatments.map((treatment, i) => (
+            <TreatmentCard
+              key={treatment.slug}
+              treatment={treatment}
+              locale={locale}
+              index={i}
+              sessionsLabel={dict.treatments.sessions}
+              href={serviceHref(locale, treatment.slug)}
+            />
           ))}
         </CardShowcase>
       )}
@@ -123,7 +140,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <WhyDoctor locale={locale} reasons={reasons} badge={stats[0]} content={why} />
 
       {/* 9 — Featured videos (the "Featured on Home" videos, in display order) */}
-      <FeaturedVideos locale={locale} videos={featured} content={featuredSection} videoLabels={dict.video} />
+      <FeaturedVideos locale={locale} videos={featured} content={featuredSection} videoLabels={dict.video} videosHref={localePath(locale, "/videos")} />
 
       {/* 10 — Reviews + FAQ */}
       <ReviewsFaq
@@ -134,6 +151,16 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         faqContent={faqSection}
         ratingLabel={dict.reviews.rating}
       />
+
+      {cardEntries.length > 0 && (
+        <ServiceModalHost
+          entries={cardEntries}
+          locale={locale}
+          labels={serviceDetailLabels(dict)}
+          closeLabel={dict.common.close}
+          pageHref={localePath(locale)}
+        />
+      )}
 
       {/* 11 — Global CTA is rendered by the layout so it is identical on every page. */}
       {faqs.length > 0 && <JsonLd data={faqSchema} />}

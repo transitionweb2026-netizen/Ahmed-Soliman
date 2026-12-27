@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { assertSupabaseEnv, PRODUCTION_SITE_URL } from "../../lib/cms/strict";
 import { parseResponsivePath, type ManifestEntry } from "../../lib/static-export/media-names";
 import { buildEnv, readPublicEnv } from "./env.mts";
-import { copyHostingFiles, NOT_FOUND_ROUTE, writeEntryPage, writeNotFoundPage } from "./finalize.mts";
+import { addFlatSegmentPayloads, copyHostingFiles, NOT_FOUND_ROUTE, writeEntryPage, writeNotFoundPage } from "./finalize.mts";
 import { addHighQualityFiles, prepareImages } from "./prepare-images.mts";
 import { printReport, validateExport } from "./validate-export.mts";
 import { createWorkspace, removeWorkspace } from "./workspace.mts";
@@ -108,6 +108,7 @@ try {
 
   writeNotFoundPage(builtOut);
   writeEntryPage(builtOut);
+  console.log(`  ${addFlatSegmentPayloads(builtOut)} navigation data file(s) also written under the names the browser requests`);
   copyHostingFiles(root, builtOut);
 
   rmSync(outDir, { recursive: true, force: true });

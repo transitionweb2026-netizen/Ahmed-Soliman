@@ -115,10 +115,11 @@ export function createWorkspace(root: string, dir = workspaceDir(root)): Workspa
   }
 
   // Static hosting cannot render unknown pages on request: only ar and en exist,
-  // and only the article slugs generateStaticParams knew about at build time.
+  // and only the article and service slugs generateStaticParams knew about at build time.
   // (The project itself keeps dynamicParams on: Vercel re-renders pages after a CMS save.)
   appendExport(dir, "app/[locale]/layout.tsx", "dynamicParams", "export const dynamicParams = false;");
   appendExport(dir, "app/[locale]/articles/[slug]/page.tsx", "dynamicParams", "export const dynamicParams = false;");
+  appendExport(dir, "app/[locale]/services/[slug]/page.tsx", "dynamicParams", "export const dynamicParams = false;");
   for (const route of FORCE_STATIC_ROUTES) appendExport(dir, route, "dynamic", 'export const dynamic = "force-static";');
 
   // The project's node_modules, through a link (a junction on Windows: no admin rights needed).

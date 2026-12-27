@@ -2,7 +2,8 @@ import { tr, type Locale } from "@/lib/i18n";
 import type { Service } from "@/content/types";
 import { FramedCard } from "./FramedCard";
 
-export function ServiceCard({ service, locale, index }: { service: Service; locale: Locale; index: number }) {
+/** `href`: the service's own page (the card links to it). */
+export function ServiceCard({ service, locale, index, href }: { service: Service; locale: Locale; index: number; href?: string }) {
   const title = tr(service.title, locale);
   return (
     <FramedCard
@@ -13,6 +14,7 @@ export function ServiceCard({ service, locale, index }: { service: Service; loca
       icon={service.icon}
       iconUrl={service.iconUrl}
       index={index}
+      href={href}
     />
   );
 }

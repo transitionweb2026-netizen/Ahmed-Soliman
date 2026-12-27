@@ -42,6 +42,9 @@ export function Modal({ open, onClose, title, closeLabel, children, media, kicke
   return (
     <dialog
       ref={ref}
+      // Implicit for a dialog opened with showModal(); stated for assistive tech that predates it.
+      role="dialog"
+      aria-modal="true"
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && ref.current?.close()}

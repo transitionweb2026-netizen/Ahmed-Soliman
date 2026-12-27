@@ -84,3 +84,41 @@ export function writeNotFoundPage(out: string): void {
     }
   }
 }
+
+/**
+ * Next.js writes each page's per-segment navigation data in nested folders
+ * (/ar/services/prp/__next.$d$locale/services/$d$slug/__PAGE__.txt), while the
+ * browser requests the same file by a dotted name
+ * (/ar/services/prp/__next.$d$locale.services.$d$slug.__PAGE__.txt). A static
+ * host has no rewrite for that, so every prefetch 404s. Adds the dotted copies
+ * next to the folders; the nested files stay. Returns the number of copies.
+ */
+export function addFlatSegmentPayloads(out: string): number {
+  let copies = 0;
+  const visit = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (!entry.isDirectory()) continue;
+      if (entry.name.startsWith("__next.")) {
+        for (const file of listFilesUnder(full)) {
+          const flat = path.join(dir, [entry.name, ...file.split("/")].join("."));
+          if (!existsSync(flat)) {
+            cpSync(path.join(full, ...file.split("/")), flat);
+            copies++;
+          }
+        }
+      } else if (entry.name !== "_next" && entry.name !== "media" && entry.name !== "fonts" && entry.name !== "images") {
+        visit(full);
+      }
+    }
+  };
+  visit(out);
+  return copies;
+}
+
+function listFilesUnder(dir: string, base = dir): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? listFilesUnder(full, base) : [path.relative(base, full).split(path.sep).join("/")];
+  });
+}

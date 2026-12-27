@@ -12,8 +12,10 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Aurora } from "@/components/ui/Aurora";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { CmsIcon } from "@/components/ui/CmsIcon";
-import { Icon } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { BenefitList } from "@/components/services/ServiceDetail";
+import { ServiceModalHost } from "@/components/services/ServiceModalHost";
+import { getServiceEntries, modalEntries, serviceDetailLabels, serviceHref } from "@/lib/services";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/services">): Promise<Metadata> {
   const { locale } = await params;
@@ -21,32 +23,18 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/services
   return pageMetadata(locale, "services");
 }
 
-function BenefitList({ items }: { items: string[] }) {
-  return (
-    <ul className="grid gap-3">
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-3 text-mist/80">
-          <span className="glass-chip mt-0.5 h-6 w-6 shrink-0 rounded-md">
-            <Icon name="check" size={13} />
-          </span>
-          <span className="text-sm sm:text-base">{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export default async function ServicesPage({ params }: PageProps<"/[locale]/services">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
-  const [site, hero, services, treatments, servicesSection, treatmentsSection] = await Promise.all([
+  const [site, hero, services, treatments, servicesSection, treatmentsSection, entries] = await Promise.all([
     getSiteData(),
     getHero("services"),
     getServices(),
     getTreatments(),
     getSection("services.services"),
     getSection("services.treatments"),
+    getServiceEntries(),
   ]);
 
   const serviceSchema = {
@@ -59,7 +47,7 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
         "@type": "MedicalProcedure",
         name: tr(item.title, locale),
         description: tr(item.description, locale),
-        performer: { "@id": `${site.settings.url}/#physician` },
+        url: `${site.settings.url}${serviceHref(locale, item.slug)}`,
       },
     })),
   };
@@ -121,7 +109,12 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
                     <span className="glass-chip h-14 w-14 rounded-2xl">
                       <CmsIcon icon={service.icon} url={service.iconUrl} size={26} />
                     </span>
-                    <h3 className="text-gradient text-3xl leading-tight sm:text-4xl">{title}</h3>
+                    <h3 className="text-gradient text-3xl leading-tight sm:text-4xl">
+                      {/* The service's own page; a plain click shows it in a pop-up here (ServiceModalHost). */}
+                      <a href={serviceHref(locale, service.slug)} data-service-modal="" className="transition-opacity hover:opacity-80">
+                        {title}
+                      </a>
+                    </h3>
                     <p className="text-base leading-loose text-mist/75 sm:text-lg">{tr(service.description, locale)}</p>
                     <GlassCard tone="soft" className="w-full rounded-2xl p-6">
                       <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-brand-light rtl:tracking-normal">
@@ -170,7 +163,11 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
                           <span className="glass-chip h-12 w-12 shrink-0 rounded-2xl">
                             <CmsIcon icon={treatment.icon} url={treatment.iconUrl} size={22} />
                           </span>
-                          <h3 className="text-2xl leading-tight text-white sm:text-[1.7rem]">{title}</h3>
+                          <h3 className="text-2xl leading-tight text-white sm:text-[1.7rem]">
+                            <a href={serviceHref(locale, treatment.slug)} data-service-modal="" className="transition-colors hover:text-brand-pale">
+                              {title}
+                            </a>
+                          </h3>
                         </div>
                       </div>
 
@@ -192,6 +189,14 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
           </div>
         </div>
       </section>
+
+      <ServiceModalHost
+        entries={modalEntries(locale, entries)}
+        locale={locale}
+        labels={serviceDetailLabels(dict)}
+        closeLabel={dict.common.close}
+        pageHref={localePath(locale, "/services")}
+      />
 
       <JsonLd
         data={[

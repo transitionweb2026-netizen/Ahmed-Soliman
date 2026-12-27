@@ -14,10 +14,12 @@ type FeaturedVideosProps = {
   /** CMS block "home.featured" (headings + button). */
   content: SectionContent;
   videoLabels: Dictionary["video"];
+  /** The Videos page: each card links there and plays its video on this page when clicked. */
+  videosHref?: string;
 };
 
 /** Home section 9 — three vertical videos; a swipeable row on phones. */
-export function FeaturedVideos({ locale, videos, content, videoLabels }: FeaturedVideosProps) {
+export function FeaturedVideos({ locale, videos, content, videoLabels, videosHref }: FeaturedVideosProps) {
   if (!videos.length) return null;
   const buttonLabel = tr(content.button.label, locale);
   return (
@@ -39,6 +41,7 @@ export function FeaturedVideos({ locale, videos, content, videoLabels }: Feature
                 description={video.description ? tr(video.description, locale) : undefined}
                 labels={videoLabels}
                 style={delay(i * 120)}
+                href={videosHref}
               />
             </li>
           ))}

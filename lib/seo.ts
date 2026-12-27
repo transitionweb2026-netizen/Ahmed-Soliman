@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { defaultLocale, locales, localePath, ogLocale, otherLocale, tr, type Locale } from "@/lib/i18n";
 import { getSeo, getSiteData } from "@/lib/cms/data";
 import type { PageKey, SiteData } from "@/lib/cms/types";
-import type { Video } from "@/content/types";
+import type { Article, Video } from "@/content/types";
 
 const pagePath = (page: PageKey) => (page === "home" ? "" : `/${page}`);
 
@@ -63,7 +63,8 @@ export function physicianSchema(locale: Locale, site: SiteData, image?: string) 
     ...(image ? { image: absoluteUrl(settings.url, image) } : {}),
     telephone: contact.phone,
     email: contact.email,
-    medicalSpecialty: ["Orthopedic", "SportsMedicine"],
+    // Spine and joint pain (the stated specialty); schema.org has no pain-medicine value.
+    medicalSpecialty: "https://schema.org/Musculoskeletal",
     availableLanguage: ["ar", "en"],
     address: { "@type": "PostalAddress", streetAddress: tr(contact.address, locale), addressCountry: "EG" },
     ...(contact.latitude != null && contact.longitude != null
@@ -74,7 +75,7 @@ export function physicianSchema(locale: Locale, site: SiteData, image?: string) 
 }
 
 /** Structured data needs absolute URLs; the static export serves images as local paths ("/media/…"). */
-function absoluteUrl(siteUrl: string, url: string): string {
+export function absoluteUrl(siteUrl: string, url: string): string {
   return /^https?:\/\//i.test(url) ? url : `${siteUrl.replace(/\/+$/, "")}/${url.replace(/^\/+/, "")}`;
 }
 
@@ -121,4 +122,26 @@ function isoDuration(totalSeconds: number): string {
   const m = Math.floor((seconds % 3600) / 60);
   const s = seconds % 60;
   return `PT${h ? `${h}H` : ""}${m ? `${m}M` : ""}${s || (!h && !m) ? `${s}S` : ""}`;
+}
+
+/**
+ * schema.org Article for an article's own page, from its CMS fields only
+ * (title, excerpt, photo, publication date, author).
+ */
+export function articleSchema(article: Article, locale: Locale, site: SiteData, path: string): Record<string, unknown> {
+  const siteUrl = site.settings.url;
+  const author = (article.author && tr(article.author, locale)) || tr(site.settings.name, locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: tr(article.title, locale),
+    description: tr(article.excerpt, locale),
+    ...(article.image ? { image: [absoluteUrl(siteUrl, article.image)] } : {}),
+    ...(article.date ? { datePublished: article.date } : {}),
+    inLanguage: locale,
+    url: `${siteUrl}${path}`,
+    mainEntityOfPage: `${siteUrl}${path}`,
+    author: { "@type": "Person", name: author, url: `${siteUrl}${localePath(locale, "/about")}` },
+    publisher: { "@id": `${siteUrl}/#physician` },
+  };
 }

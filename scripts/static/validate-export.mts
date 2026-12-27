@@ -115,13 +115,29 @@ function localFile(out: string, url: string): string | null {
   return existsSync(file) && statSync(file).isFile() ? file : null;
 }
 
+/** Folders with a page under /<locale>/articles/ and /<locale>/services/: the per-item pages ("/ar/articles/<slug>/"). */
+export function detailRoutes(out: string): string[] {
+  const routes: string[] = [];
+  for (const locale of LOCALES) {
+    for (const section of ["articles", "services"]) {
+      const dir = path.join(out, locale, section);
+      if (!existsSync(dir)) continue;
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isDirectory() && existsSync(path.join(dir, entry.name, "index.html"))) routes.push(`/${locale}/${section}/${entry.name}/`);
+      }
+    }
+  }
+  return routes.sort();
+}
+
 export function validateExport(out: string, options: ValidationOptions = {}): ValidationReport {
   const site = (options.siteUrl ?? PRODUCTION_SITE_URL).replace(/\/+$/, "");
   const errors: string[] = [];
   const warnings: string[] = [];
   const error = (message: string) => errors.push(message);
   const warn = (message: string) => warnings.push(message);
-  const routes = expectedRoutes();
+  // The 12 fixed pages, plus each article's and service's own page found in the export (both languages).
+  const routes = [...expectedRoutes(), ...detailRoutes(out)];
   const stats = { files: 0, bytes: 0, mediaFiles: 0, mediaBytes: 0, pages: 0 };
 
   if (!existsSync(out) || !statSync(out).isDirectory()) {
@@ -289,7 +305,7 @@ export function validateExport(out: string, options: ValidationOptions = {}): Va
         .filter((tag) => attr(tag, "rel") === "alternate" && (attr(tag, "hreflang") ?? attr(tag, "hrefLang")))
         .map((tag) => [attr(tag, "hreflang") ?? attr(tag, "hrefLang")!, attr(tag, "href")]),
     );
-    const suffix = page ? `${page}/` : "";
+    const suffix = route.slice(`/${locale}/`.length);
     for (const [lang, expected] of [["ar", `${site}/ar/${suffix}`], ["en", `${site}/en/${suffix}`], ["x-default", `${site}/ar/${suffix}`]]) {
       if (alternates.get(lang) !== expected) error(`${where}: hreflang ${lang} is ${alternates.get(lang) ?? "missing"}, expected ${expected}.`);
     }

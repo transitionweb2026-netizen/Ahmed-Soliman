@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { Video } from "@/content/types";
 import { Icon } from "@/components/ui/Icon";
 import { PlayButton } from "./PlayButton";
@@ -13,11 +13,18 @@ type VideoCardProps = {
   description?: string;
   labels: { play: string; close: string; unavailable: string };
   style?: CSSProperties;
+  /**
+   * Where the card links (the Videos page). The card is then a real link for
+   * crawlers and new-tab clicks; a plain left click (or Enter) plays the video
+   * here in the lightbox instead of navigating. Without it the card is a button.
+   */
+  href?: string;
 };
 
 /** Vertical (9:16) glass video card that opens a lightbox player. */
-export function VideoCard({ video, title, description, labels, style }: VideoCardProps) {
+export function VideoCard({ video, title, description, labels, style, href }: VideoCardProps) {
   const [open, setOpen] = useState(false);
+  const titleId = useId();
   // The player takes the video's own shape (landscape or vertical) as soon as the file reports it.
   const [ratio, setRatio] = useState(video.youtubeId ? 16 / 9 : 9 / 16);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -35,13 +42,7 @@ export function VideoCard({ video, title, description, labels, style }: VideoCar
 
   return (
     <div data-reveal="" style={style} className="h-full">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`${labels.play}: ${title}`}
-        className="group glass glass-interactive block h-full w-full rounded-[2rem] p-2 text-start"
-        data-tilt
-      >
+      <CardTrigger href={href} onOpen={() => setOpen(true)} label={`${labels.play}: ${title}`}>
         <span className="relative block aspect-[9/16] overflow-hidden rounded-[1.6rem]">
           {video.poster && (
             <Image
@@ -66,14 +67,17 @@ export function VideoCard({ video, title, description, labels, style }: VideoCar
             <span className="font-display text-[0.95rem] leading-snug text-white sm:text-xl">{title}</span>
           </span>
         </span>
-      </button>
+      </CardTrigger>
 
       {open && (
         <dialog
           ref={dialogRef}
           onClose={() => setOpen(false)}
           onClick={(event) => event.target === dialogRef.current && dialogRef.current?.close()}
-          aria-label={title}
+          // Implicit for a dialog opened with showModal(); stated for assistive tech that predates it.
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
           className="m-auto max-h-none max-w-none bg-transparent p-4 sm:px-16 backdrop:bg-ink-950/80 backdrop:backdrop-blur-lg"
         >
           {/* As wide as the video at its largest size that fits the screen; the title wraps to that width. */}
@@ -86,7 +90,9 @@ export function VideoCard({ video, title, description, labels, style }: VideoCar
                 <VideoFrame video={video} title={title} unavailableLabel={labels.unavailable} sizes="420px" onAspect={setRatio} />
               </div>
             </div>
-            <p className="mt-4 text-center font-display text-lg text-white">{title}</p>
+            <p id={titleId} className="mt-4 text-center font-display text-lg text-white">
+              {title}
+            </p>
             {description && <p className="mx-auto mt-2 max-w-sm text-center text-sm leading-relaxed text-mist/70">{description}</p>}
             <button
               type="button"
@@ -100,5 +106,28 @@ export function VideoCard({ video, title, description, labels, style }: VideoCar
         </dialog>
       )}
     </div>
+  );
+}
+
+const triggerClass = "group glass glass-interactive block h-full w-full rounded-[2rem] p-2 text-start";
+
+/** The card itself: a link to `href` whose plain left click opens the lightbox, or a plain button. */
+function CardTrigger({ href, onOpen, label, children }: { href?: string; onOpen: () => void; label: string; children: ReactNode }) {
+  if (!href) {
+    return (
+      <button type="button" onClick={onOpen} aria-label={label} className={triggerClass} data-tilt>
+        {children}
+      </button>
+    );
+  }
+  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onOpen();
+  };
+  return (
+    <a href={href} onClick={onClick} aria-label={label} className={triggerClass} data-tilt>
+      {children}
+    </a>
   );
 }

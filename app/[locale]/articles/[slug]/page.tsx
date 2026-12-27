@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/dictionary";
 import { defaultLocale, formatDate, formatNumber, isLocale, localePath, locales, ogLocale, otherLocale, tr } from "@/lib/i18n";
-import { breadcrumbSchema } from "@/lib/seo";
+import { articleSchema, breadcrumbSchema } from "@/lib/seo";
 import { getArticle, getArticles, getHero, getSiteData } from "@/lib/cms/data";
 import { ArticleBody } from "@/components/articles/ArticleBody";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -138,11 +138,14 @@ export default async function ArticleDetailPage({ params }: PageProps<"/[locale]
       </section>
 
       <JsonLd
-        data={breadcrumbSchema(site.settings.url, [
-          { name: dict.common.home, path: localePath(locale) },
-          { name: articlesTitle, path: localePath(locale, "/articles") },
-          { name: title, path: localePath(locale, `/articles/${slug}`) },
-        ])}
+        data={[
+          articleSchema(article, locale, site, localePath(locale, `/articles/${slug}`)),
+          breadcrumbSchema(site.settings.url, [
+            { name: dict.common.home, path: localePath(locale) },
+            { name: articlesTitle, path: localePath(locale, "/articles") },
+            { name: title, path: localePath(locale, `/articles/${slug}`) },
+          ]),
+        ]}
       />
     </>
   );

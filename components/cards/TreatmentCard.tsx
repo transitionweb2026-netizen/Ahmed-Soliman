@@ -8,9 +8,11 @@ type TreatmentCardProps = {
   locale: Locale;
   index: number;
   sessionsLabel: string;
+  /** The treatment's own page (the card links to it). */
+  href?: string;
 };
 
-export function TreatmentCard({ treatment, locale, index, sessionsLabel }: TreatmentCardProps) {
+export function TreatmentCard({ treatment, locale, index, sessionsLabel, href }: TreatmentCardProps) {
   const title = tr(treatment.title, locale);
   return (
     <FramedCard
@@ -21,6 +23,7 @@ export function TreatmentCard({ treatment, locale, index, sessionsLabel }: Treat
       icon={treatment.icon}
       iconUrl={treatment.iconUrl}
       index={index}
+      href={href}
       footer={
         <p className="session-chip">
           <Icon name="calendar" size={14} />
